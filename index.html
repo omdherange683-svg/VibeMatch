@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="description" content="Discover your vibe & get your perfect Bollywood + Global song match. Take the quiz and share your result!"/>
+<meta property="og:title" content="VibeMatch — What's Your Song?"/>
+<meta property="og:description" content="5 questions. Your personality. Your perfect song. Share with friends!"/>
+<meta property="og:image" content="https://i.ibb.co/placeholder/vibe.png"/>
+<title>VibeMatch — What's Your Vibe?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#1a1a24;
+  --border:rgba(255,255,255,0.08);
+  --text:#ffffff;
+  --muted:rgba(255,255,255,0.45);
+  --accent:#1DB954;
+  --accent2:#FF6B35;
+  --accent3:#A855F7;
+  --gold:#F59E0B;
+  --r:18px;
+  --font-head:'Clash Display',sans-serif;
+  --font-body:'Cabinet Grotesk',sans-serif;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;}
+
+/* NOISE TEXTURE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4;}
+
+/* ORB BG */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.orb1{width:400px;height:400px;background:radial-gradient(circle,rgba(29,185,84,0.15),transparent 70%);top:-100px;right:-100px;}
+.orb2{width:350px;height:350px;background:radial-gradient(circle,rgba(168,85,247,0.12),transparent 70%);bottom:-80px;left:-80px;}
+.orb3{width:200px;height:200px;background:radial-gradient(circle,rgba(255,107,53,0.1),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);}
+
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ===== SCREEN SYSTEM ===== */
+.screen{display:none;flex-direction:column;min-height:100vh;padding:24px 20px 40px;animation:fadeUp .5s ease both;}
+.screen.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== LANDING ===== */
+.logo-bar{display:flex;align-items:center;gap:10px;margin-bottom:48px;margin-top:12px;}
+.logo-icon{width:40px;height:40px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.logo-text{font-family:var(--font-head);font-size:20px;font-weight:700;letter-spacing:-.5px;}
+.logo-text span{color:var(--accent);}
+
+.hero-section{flex:1;display:flex;flex-direction:column;justify-content:center;}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(29,185,84,0.12);border:1px solid rgba(29,185,84,0.25);border-radius:40px;padding:6px 14px;font-size:12px;font-weight:500;color:var(--accent);margin-bottom:24px;width:fit-content;}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero-title{font-family:var(--font-head);font-size:clamp(38px,10vw,52px);font-weight:700;line-height:1.05;letter-spacing:-1.5px;margin-bottom:20px;}
+.hero-title .line2{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.3);}
+.hero-title .accent{color:var(--accent);}
+
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.6;margin-bottom:40px;max-width:340px;}
+
+.cta-btn{width:100%;padding:18px;border-radius:var(--r);background:var(--accent);border:none;color:#000;font-family:var(--font-head);font-size:17px;font-weight:700;cursor:pointer;letter-spacing:-.3px;transition:transform .15s,box-shadow .15s;box-shadow:0 0 40px rgba(29,185,84,0.3);}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 0 60px rgba(29,185,84,0.45);}
+.cta-btn:active{transform:scale(.98);}
+
+.social-proof{display:flex;align-items:center;gap:12px;margin-top:20px;}
+.avatars{display:flex;}
+.av{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);margin-left:-8px;font-size:13px;display:flex;align-items:center;justify-content:center;background:var(--surface2);}
+.av:first-child{margin-left:0;}
+.proof-text{font-size:13px;color:var(--muted);}
+.proof-text strong{color:var(--text);}
+
+/* ===== QUIZ ===== */
+.quiz-header{margin-bottom:32px;}
+.progress-bar-wrap{height:3px;background:var(--surface2);border-radius:2px;margin-bottom:20px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),#1ed760);border-radius:2px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+.q-meta{display:flex;justify-content:space-between;align-items:center;}
+.q-num{font-size:13px;color:var(--muted);font-weight:500;}
+.q-back{font-size:13px;color:var(--muted);cursor:pointer;padding:4px 0;}
+
+.q-emoji{font-size:52px;margin-bottom:16px;display:block;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+.q-text{font-family:var(--font-head);font-size:clamp(22px,6vw,28px);font-weight:700;line-height:1.2;letter-spacing:-.5px;margin-bottom:32px;}
+
+.options{display:flex;flex-direction:column;gap:12px;}
+.option{padding:16px 20px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;gap:14px;transition:all .2s;position:relative;overflow:hidden;}
+.option::before{content:'';position:absolute;inset:0;background:var(--accent);opacity:0;transition:opacity .2s;}
+.option:hover{border-color:rgba(29,185,84,0.4);transform:translateX(4px);}
+.option:hover::before{opacity:.05;}
+.option.selected{border-color:var(--accent);background:rgba(29,185,84,0.08);}
+.option-icon{font-size:24px;flex-shrink:0;position:relative;}
+.option-text{font-size:15px;font-weight:500;position:relative;}
+.option-sub{font-size:12px;color:var(--muted);margin-top:2px;position:relative;}
+
+/* ===== LOADING ===== */
+#screen-loading{align-items:center;justify-content:center;text-align:center;}
+.loader-emoji{font-size:64px;margin-bottom:24px;animation:spin 2s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-title{font-family:var(--font-head);font-size:26px;font-weight:700;margin-bottom:12px;}
+.loader-sub{color:var(--muted);font-size:15px;}
+.loader-dots{display:flex;gap:8px;justify-content:center;margin-top:24px;}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:ldance .9s ease infinite;}
+.ldot:nth-child(2){animation-delay:.15s;background:var(--accent3);}
+.ldot:nth-child(3){animation-delay:.3s;background:var(--accent2);}
+@keyframes ldance{0%,80%,100%{transform:scale(.6);opacity:.3}40%{transform:scale(1.2);opacity:1}}
+
+/* ===== RESULT ===== */
+#screen-result{padding-bottom:60px;}
+.result-header{text-align:center;margin-bottom:32px;}
+.result-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:40px;font-size:13px;font-weight:600;margin-bottom:20px;}
+.result-vibe-name{font-family:var(--font-head);font-size:clamp(32px,9vw,44px);font-weight:700;letter-spacing:-1px;margin-bottom:8px;line-height:1.1;}
+.result-desc{font-size:15px;color:var(--muted);line-height:1.6;max-width:360px;margin:0 auto;}
+
+/* SONG CARD */
+.song-card{border-radius:22px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden;}
+.song-card::before{content:'';position:absolute;inset:0;opacity:.12;}
+.song-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;opacity:.7;}
+.song-flex{display:flex;align-items:center;gap:16px;}
+.song-art{width:70px;height:70px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0;position:relative;}
+.song-art::after{content:'';position:absolute;inset:0;border-radius:14px;border:1px solid rgba(255,255,255,0.15);}
+.song-info{flex:1;min-width:0;}
+.song-name{font-family:var(--font-head);font-size:18px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.song-artist{font-size:13px;opacity:.7;margin-bottom:8px;}
+.song-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.song-tag{font-size:11px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,0.1);font-weight:500;}
+.play-btn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:transform .15s;}
+.play-btn:hover{transform:scale(1.08);}
+
+/* TRAITS */
+.traits-section{margin-bottom:24px;}
+.traits-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;}
+.traits-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.trait-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.trait-icon{font-size:22px;margin-bottom:8px;}
+.trait-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+.trait-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+
+/* SHARE */
+.share-section{margin-top:8px;}
+.share-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:14px;text-align:center;}
+.share-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.share-btn{padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--text);transition:all .2s;}
+.share-btn:hover{transform:translateY(-2px);}
+.share-btn.wa{border-color:rgba(37,211,102,0.3);background:rgba(37,211,102,0.08);color:#25D366;}
+.share-btn.ig{border-color:rgba(228,64,95,0.3);background:rgba(228,64,95,0.08);color:#E4405F;}
+.share-btn.copy{border-color:var(--border);}
+.retake-btn{width:100%;padding:16px;border-radius:var(--r);border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;transition:all .2s;}
+.retake-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.2);}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--border);border-radius:40px;padding:12px 24px;font-size:14px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="app">
+
+<!-- ===== LANDING ===== -->
+<div class="screen active" id="screen-landing">
+  <div class="logo-bar">
+    <div class="logo-icon">🎵</div>
+    <div class="logo-text">Vibe<span>Match</span></div>
+  </div>
+  <div class="hero-section">
+    <div class="hero-tag">✨ 5 Questions · Instant Result</div>
+    <h1 class="hero-title">
+      What's your<br>
+      <span class="line2">true</span><br>
+      <span class="accent">vibe?</span>
+    </h1>
+    <p class="hero-sub">Answer 5 fun questions and discover your personality type + your perfect Bollywood & Global song match. Share with everyone!</p>
+    <button class="cta-btn" onclick="startQuiz()">Find My Vibe & Song 🎶</button>
+    <div class="social-proof">
+      <div class="avatars">
+        <div class="av">😄</div><div class="av">🎸</div><div class="av">💃</div><div class="av">🎤</div>
+      </div>
+      <div class="proof-text"><strong>2.4 lakh+</strong> vibes discovered today</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-header">
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:20%"></div></div>
+    <div class="q-meta">
+      <div class="q-num" id="qNum">Question 1 of 5</div>
+      <div class="q-back" onclick="goBack()">← Back</div>
+    </div>
+  </div>
+  <span class="q-emoji" id="qEmoji">🌅</span>
+  <div class="q-text" id="qText"></div>
+  <div class="options" id="optionsContainer"></div>
+</div>
+
+<!-- ===== LOADING ===== -->
+<div class="screen" id="screen-loading">
+  <div class="loader-emoji">🔮</div>
+  <div class="loader-title">Reading your vibe...</div>
+  <div class="loader-sub" id="loaderMsg">Analysing your energy</div>
+  <div class="loader-dots"><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div></div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div class="screen" id="screen-result">
+  <div class="result-header">
+    <div class="result-badge" id="resultBadge"></div>
+    <div class="result-vibe-name" id="resultVibeName"></div>
+    <div class="result-desc" id="resultDesc"></div>
+  </div>
+  <div id="bollyCard"></div>
+  <div id="globalCard"></div>
+  <div class="traits-section">
+    <div class="traits-title">Your Personality Traits</div>
+    <div class="traits-grid" id="traitsGrid"></div>
+  </div>
+  <div class="share-section">
+    <div class="share-title">Share with friends 🔥</div>
+    <div class="share-btns">
+      <button class="share-btn wa" onclick="shareWhatsApp()">💬 WhatsApp</button>
+      <button class="share-btn ig" onclick="shareInstagram()">📸 Instagram</button>
+    </div>
+    <button class="share-btn copy" style="width:100%;margin-bottom:12px;" onclick="copyLink()">🔗 Copy Link</button>
+    <button class="retake-btn" onclick="retake()">↺ Retake Quiz</button>
+  </div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS=[
+  {
+    emoji:"🌅",
+    text:"It's a free Sunday morning. What are you most likely doing?",
+    options:[
+      {icon:"🎧",text:"Blasting music and dancing alone",sub:"Full energy mode"},
+      {icon:"📚",text:"Reading or watching something deep",sub:"Chill intellectual"},
+      {icon:"📞",text:"Calling friends to make plans",sub:"Social butterfly"},
+      {icon:"🛏️",text:"Doing absolutely nothing and loving it",sub:"Peace seeker"},
+    ]
+  },
+  {
+    emoji:"💬",
+    text:"How do your friends describe you at a party?",
+    options:[
+      {icon:"🎤",text:"The one who starts the dancing",sub:"Life of the party"},
+      {icon:"🍵",text:"Always in a deep conversation in the corner",sub:"The thoughtful one"},
+      {icon:"📸",text:"Taking photos and making memories",sub:"Memory keeper"},
+      {icon:"🚪",text:"The one who leaves early",sub:"Introvert royalty"},
+    ]
+  },
+  {
+    emoji:"❤️",
+    text:"When you fall for someone, what do you do?",
+    options:[
+      {icon:"💌",text:"Write them a long emotional message",sub:"Hopeless romantic"},
+      {icon:"😏",text:"Play it cool and drop hints",sub:"Mysterious flirt"},
+      {icon:"🎁",text:"Do small things to make them smile",sub:"Acts of love"},
+      {icon:"🤐",text:"Keep it inside and suffer silently",sub:"Classic overthinker"},
+    ]
+  },
+  {
+    emoji:"🌍",
+    text:"Your dream travel destination?",
+    options:[
+      {icon:"🇯🇵",text:"Japan — aesthetic and peaceful",sub:"Wanderlust soul"},
+      {icon:"🇧🇷",text:"Brazil — music, dance, beaches",sub:"Free spirit"},
+      {icon:"🇮🇳",text:"Rajasthan — history and culture",sub:"Rooted explorer"},
+      {icon:"🇮🇸",text:"Iceland — alone under northern lights",sub:"Lone wolf"},
+    ]
+  },
+  {
+    emoji:"🎵",
+    text:"Pick the vibe that matches your current mood:",
+    options:[
+      {icon:"🔥",text:"High energy — make it loud",sub:"Unstoppable"},
+      {icon:"🌊",text:"Smooth and emotional — feel everything",sub:"Deep feeler"},
+      {icon:"✨",text:"Fun and carefree — good times only",sub:"Good vibes only"},
+      {icon:"🌙",text:"Dark, moody, introspective",sub:"Midnight thinker"},
+    ]
+  }
+];
+
+const VIBES={
+  "EECE":{
+    name:"The Fire Soul 🔥",
+    emoji:"🔥",
+    color:"#FF6B35",
+    colorBg:"rgba(255,107,53,0.12)",
+    colorBorder:"rgba(255,107,53,0.3)",
+    desc:"You're pure energy — infectious, passionate, and impossible to ignore. Rooms light up when you walk in. You live loud and love louder.",
+    bolly:{title:"Badtameez Dil",artist:"Pritam · Yeh Jaawani Hai Deewani",emoji:"💃",tags:["Energetic","Party","Classic"]},
+    global:{title:"Blinding Lights",artist:"The Weeknd",emoji:"🌃",tags:["Pop","Iconic","Dance"]},
+    traits:[
+      {icon:"⚡",name:"High Energy",desc:"You charge every room you enter"},
+      {icon:"🎯",name:"Bold",desc:"You go after what you want"},
+      {icon:"💖",name:"Passionate",desc:"You feel everything 100x"},
+      {icon:"🌟",name:"Magnetic",desc:"People are naturally drawn to you"},
+    ]
+  },
+  "DDDA":{
+    name:"The Deep Soul 🌊",
+    emoji:"🌊",
+    color:"#A855F7",
+    colorBg:"rgba(168,85,247,0.12)",
+    colorBorder:"rgba(168,85,247,0.3)",
+    desc:"You feel things deeply and see the world differently. Your emotions are your superpower. You love art, meaning, and real connections.",
+    bolly:{title:"Tum Se Hi",artist:"Mohit Chauhan · Jab We Met",emoji:"🌙",tags:["Emotional","Soulful","Iconic"]},
+    global:{title:"Someone Like You",artist:"Adele",emoji:"💜",tags:["Soul","Deep","Timeless"]},
+    traits:[
+      {icon:"🧠",name:"Introspective",desc:"Always in your own deep world"},
+      {icon:"🎨",name:"Creative",desc:"You see beauty in everything"},
+      {icon:"💭",name:"Thoughtful",desc:"You process before you react"},
+      {icon:"🤝",name:"Loyal",desc:"Deep bonds over many connections"},
+    ]
+  },
+  "CBCB":{
+    name:"The Golden Vibe ✨",
+    emoji:"✨",
+    color:"#F59E0B",
+    colorBg:"rgba(245,158,11,0.12)",
+    colorBorder:"rgba(245,158,11,0.3)",
+    desc:"You are sunshine in human form. Funny, warm, and always the reason people smile. You make every moment feel like a Bollywood scene.",
+    bolly:{title:"Gallan Goodiyaan",artist:"Shankar-Ehsaan-Loy · Dil Dhadakne Do",emoji:"🎊",tags:["Fun","Party","Iconic"]},
+    global:{title:"Happy",artist:"Pharrell Williams",emoji:"☀️",tags:["Feel-good","Classic","Upbeat"]},
+    traits:[
+      {icon:"😂",name:"Funny",desc:"You make everyone around you laugh"},
+      {icon:"☀️",name:"Warm",desc:"Your positivity is contagious"},
+      {icon:"🦋",name:"Carefree",desc:"You don't sweat the small stuff"},
+      {icon:"🎉",name:"Social",desc:"Every gathering needs you there"},
+    ]
+  },
+  "DDCD":{
+    name:"The Midnight Poet 🌙",
+    emoji:"🌙",
+    color:"#1DB954",
+    colorBg:"rgba(29,185,84,0.12)",
+    colorBorder:"rgba(29,185,84,0.3)",
+    desc:"You are complex, mysterious, and beautifully real. You write your feelings, overthink at 3am, and understand pain and poetry equally well.",
+    bolly:{title:"Phir Le Aya Dil",artist:"Rekha Bhardwaj · Barfi!",emoji:"🌿",tags:["Indie","Moody","Poetic"]},
+    global:{title:"Liability",artist:"Lorde",emoji:"🖤",tags:["Alt","Raw","Emotional"]},
+    traits:[
+      {icon:"📖",name:"Poetic",desc:"You think in metaphors and music"},
+      {icon:"🔍",name:"Observant",desc:"You notice what others miss"},
+      {icon:"🎭",name:"Complex",desc:"Layers that most can't understand"},
+      {icon:"💫",name:"Intense",desc:"Half-measures don't exist for you"},
+    ]
+  }
+};
+
+// Fallback vibe matcher based on score
+function getVibe(answers){
+  const keys=Object.keys(VIBES);
+  // Map answers (0-3 indices) to vibe categories
+  const score=answers.reduce((s,a)=>s+a,0);
+  if(score<=4)return VIBES["EECE"];
+  if(score<=8)return VIBES["CBCB"];
+  if(score<=12)return VIBES["DDDA"];
+  return VIBES["DDCD"];
+}
+
+let currentQ=0;
+let answers=[];
+
+function startQuiz(){
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=QUESTIONS[currentQ];
+  document.getElementById('progressBar').style.width=((currentQ+1)/5*100)+'%';
+  document.getElementById('qNum').textContent=`Question ${currentQ+1} of 5`;
+  const emojiEl=document.getElementById('qEmoji');
+  emojiEl.textContent=q.emoji;
+  emojiEl.style.animation='none';
+  setTimeout(()=>emojiEl.style.animation='',10);
+  document.getElementById('qText').textContent=q.text;
+  const container=document.getElementById('optionsContainer');
+  container.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const div=document.createElement('div');
+    div.className='option';
+    div.innerHTML=`<div class="option-icon">${opt.icon}</div><div><div class="option-text">${opt.text}</div><div class="option-sub">${opt.sub}</div></div>`;
+    div.onclick=()=>selectOption(i,div);
+    container.appendChild(div);
+  });
+}
+
+function selectOption(idx,el){
+  document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[currentQ]=idx;
+  setTimeout(()=>{
+    if(currentQ<4){currentQ++;renderQuestion();}
+    else{showResult();}
+  },400);
+}
+
+function goBack(){
+  if(currentQ>0){currentQ--;renderQuestion();}
+  else{showScreen('landing');}
+}
+
+const loaderMsgs=["Analysing your energy...","Matching your vibe...","Searching the playlist...","Almost there..."];
+let loaderInterval;
+
+async function showResult(){
+  showScreen('loading');
+  let msgIdx=0;
+  loaderInterval=setInterval(()=>{
+    document.getElementById('loaderMsg').textContent=loaderMsgs[msgIdx%loaderMsgs.length];
+    msgIdx++;
+  },900);
+
+  let vibe;
+  try{
+    const answerDesc=answers.map((a,i)=>QUESTIONS[i].options[a].text).join(', ');
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are VibeMatch AI. Based on quiz answers, return ONLY a JSON object (no markdown, no extra text) with this exact shape:
+{
+  "vibeName": "short catchy vibe name with emoji (max 4 words)",
+  "color": "one hex color that matches the vibe",
+  "colorBg": "same color with 0.12 opacity as rgba",
+  "colorBorder": "same color with 0.3 opacity as rgba",
+  "desc": "2 sentences describing this personality. Warm, fun, relatable. No bullet points.",
+  "bolly": {"title":"Bollywood song name","artist":"Singer · Movie","emoji":"one relevant emoji","tags":["tag1","tag2","tag3"]},
+  "global": {"title":"Global/Hollywood song name","artist":"Artist name","emoji":"one relevant emoji","tags":["tag1","tag2","tag3"]},
+  "traits": [
+    {"icon":"emoji","name":"Trait name","desc":"One short sentence"},
+    {"icon":"emoji","name":"Trait name","desc":"One short sentence"},
+    {"icon":"emoji","name":"Trait name","desc":"One short sentence"},
+    {"icon":"emoji","name":"Trait name","desc":"One short sentence"}
+  ]
+}
+Make it personal, fun, shareable. Songs must be real and popular in India.`,
+        messages:[{role:'user',content:`My answers: ${answerDesc}. Give me my vibe and song matches.`}]
+      })
+    });
+    const data=await resp.json();
+    const raw=data.content?.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    vibe=JSON.parse(raw);
+  }catch(e){
+    vibe=getVibe(answers);
+  }
+
+  clearInterval(loaderInterval);
+  renderResult(vibe);
+  showScreen('result');
+}
+
+function renderResult(v){
+  // Badge
+  const badge=document.getElementById('resultBadge');
+  badge.textContent='✨ Your Vibe is';
+  badge.style.cssText=`background:${v.colorBg||'rgba(29,185,84,0.12)'};border:1px solid ${v.colorBorder||'rgba(29,185,84,0.3)'};border-radius:40px;padding:8px 16px;font-size:13px;font-weight:600;color:${v.color||'#1DB954'};display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;`;
+
+  document.getElementById('resultVibeName').textContent=v.vibeName||v.name;
+  document.getElementById('resultDesc').textContent=v.desc;
+
+  // Bollywood card
+  document.getElementById('bollyCard').innerHTML=songCardHTML(v.bolly,'🎬 Bollywood Match',v.color||'#FF6B35',v.colorBg,v.colorBorder);
+  // Global card
+  document.getElementById('globalCard').innerHTML=songCardHTML(v.global,'🌍 Global Match',v.color||'#A855F7',v.colorBg,v.colorBorder,'margin-bottom:24px;');
+
+  // Traits
+  const tg=document.getElementById('traitsGrid');
+  tg.innerHTML=(v.traits||[]).map(t=>`
+    <div class="trait-card">
+      <div class="trait-icon">${t.icon}</div>
+      <div class="trait-name">${t.name}</div>
+      <div class="trait-desc">${t.desc}</div>
+    </div>`).join('');
+}
+
+function songCardHTML(song,label,color,colorBg,colorBorder,extraStyle=''){
+  return `<div class="song-card" style="background:${colorBg||'rgba(29,185,84,0.08)'};border:1px solid ${colorBorder||'rgba(29,185,84,0.2)'};margin-bottom:12px;${extraStyle}">
+    <div class="song-label" style="color:${color};">${label}</div>
+    <div class="song-flex">
+      <div class="song-art" style="background:${colorBg||'rgba(29,185,84,0.15)'};font-size:36px;">${song.emoji}</div>
+      <div class="song-info">
+        <div class="song-name">${song.title}</div>
+        <div class="song-artist">${song.artist}</div>
+        <div class="song-tags">${(song.tags||[]).map(t=>`<span class="song-tag">${t}</span>`).join('')}</div>
+      </div>
+      <button class="play-btn" style="background:${color};color:#000;" onclick="searchSong('${song.title} ${song.artist}')">▶</button>
+    </div>
+  </div>`;
+}
+
+function searchSong(q){
+  window.open('https://open.spotify.com/search/'+encodeURIComponent(q),'_blank');
+}
+
+function getShareText(){
+  const name=document.getElementById('resultVibeName').textContent;
+  return `🎵 I just discovered my vibe on VibeMatch!\n\n✨ I'm "${name}"\n\nFind your vibe & song match → vibematch.app\n\n#VibeMatch #Bollywood #MyVibe`;
+}
+
+function shareWhatsApp(){
+  window.open('https://wa.me/?text='+encodeURIComponent(getShareText()),'_blank');
+}
+
+function shareInstagram(){
+  copyLink();
+  showToast('Link copied! Paste it in your Instagram story 📸');
+}
+
+function copyLink(){
+  const text=getShareText();
+  navigator.clipboard.writeText(text+'\n\nvibematch.app').catch(()=>{});
+  showToast('Copied to clipboard! 🔗');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function retake(){
+  currentQ=0;answers=[];
+  showScreen('landing');
+  document.getElementById('progressBar').style.width='20%';
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+    s.style.animation='none';
+  });
+  const target=document.getElementById('screen-'+id);
+  target.style.animation='';
+  target.classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
